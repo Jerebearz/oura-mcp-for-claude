@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.jerebearz/oura-mcp-for-claude",
+  "name": "io.github.Jerebearz/oura-mcp-for-claude",
   "title": "Oura Ring MCP",
   "description": "Self-hosted, read-only access to Oura Ring data. Deploy your own Cloudflare Worker and link Oura.",
   "repository": {
