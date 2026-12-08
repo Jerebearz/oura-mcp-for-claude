@@ -12,6 +12,8 @@ Key facts:
 - Agents must never ask users to paste the Oura Client Secret or tokens into chat.
 
 ## Docs
+- [Project website](https://oura-ring-mcp.orderlyorbit4.chatgpt.site/): overview and deployment options
+- [MCP Registry manifest](https://github.com/Jerebearz/oura-mcp-for-claude/blob/main/server.json): remote URL template for self-hosted deployments
 - [README](https://github.com/Jerebearz/oura-mcp-for-claude/blob/main/README.md): setup options, tools, security model, troubleshooting, FAQ
 - [AGENTS.md](https://github.com/Jerebearz/oura-mcp-for-claude/blob/main/AGENTS.md): instructions for AI agents: setup, diagnosis, architecture, invariants, adding tools
 - [SECURITY.md](https://github.com/Jerebearz/oura-mcp-for-claude/blob/main/SECURITY.md): security design and reporting

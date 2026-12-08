@@ -1,5 +1,7 @@
 # Oura MCP for Claude
 
+[Project website](https://oura-ring-mcp.orderlyorbit4.chatgpt.site/) · [Agent setup](AGENTS.md)
+
 [![CI](https://github.com/Jerebearz/oura-mcp-for-claude/actions/workflows/ci.yml/badge.svg)](https://github.com/Jerebearz/oura-mcp-for-claude/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Jerebearz/oura-mcp-for-claude)

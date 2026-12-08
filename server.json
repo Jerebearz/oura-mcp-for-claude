@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.jerebearz/oura-mcp-for-claude",
+  "title": "Oura Ring MCP",
+  "description": "Self-hosted, read-only access to Oura Ring data. Deploy your own Cloudflare Worker and link Oura.",
+  "repository": {
+    "url": "https://github.com/Jerebearz/oura-mcp-for-claude",
+    "source": "github"
+  },
+  "websiteUrl": "https://oura-ring-mcp.orderlyorbit4.chatgpt.site/",
+  "version": "0.3.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://{worker_name}.{cloudflare_subdomain}.workers.dev/mcp",
+      "variables": {
+        "worker_name": {
+          "description": "Name of your deployed Cloudflare Worker.",
+          "default": "personal-oura-mcp"
+        },
+        "cloudflare_subdomain": {
+          "description": "Your account's workers.dev subdomain. Deploy the project and configure Oura OAuth before connecting.",
+          "isRequired": true
+        }
+      }
+    }
+  ]
+}
