@@ -224,4 +224,6 @@ These are real problems hit during setup, and their fixes.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+You can use, change and share this connector, including commercially, under the [MIT License](LICENSE). Keep the copyright and permission notices in all copies or substantial portions of the software.
+
+Created by Jeremy Cheung ([@Jerebearz](https://github.com/Jerebearz)).
