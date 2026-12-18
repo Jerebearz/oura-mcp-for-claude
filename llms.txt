@@ -1,10 +1,11 @@
-# Oura MCP for Claude
+# Oura MCP for ChatGPT and Claude
 
-> A self-hosted, single-user, read-only remote MCP server (Streamable HTTP) that connects Claude (claude.ai, Claude Desktop, Claude iOS/Android) to the user's own Oura Ring data. It runs on Cloudflare Workers (free plan), uses Oura OAuth, and is locked to one Oura account. Each user deploys their own copy; there is no shared hosted instance.
+> A self-hosted, single-user, read-only remote MCP server (Streamable HTTP) that connects ChatGPT and Claude to the user's own Oura Ring data. It runs on Cloudflare Workers (free plan), uses Oura OAuth, and is locked to one Oura account. Each user deploys their own copy; there is no shared hosted instance.
 
 Key facts:
 - Setup: `git clone https://github.com/Jerebearz/oura-mcp-for-claude && cd oura-mcp-for-claude && npm install && npm run setup` (interactive), or the Deploy to Cloudflare button, followed by the deployed Worker's home page checklist.
 - Diagnose: `npm run doctor -- --json` (non-interactive; never prints secrets) or `GET https://<worker>/status` (JSON: ready, checks, oura_app_form, next_step).
+- ChatGPT: add a custom MCP app on the web with the Worker URL ending in `/mcp`. Select OAuth with automatic client registration and authorize Oura. Custom app availability depends on plan and workspace settings.
 - Connector URL to add in Claude (Settings → Connectors → Add custom connector): `https://<worker>/mcp`. Leave the OAuth fields empty.
 - Requires an active Oura membership. Oura personal access tokens were retired in December 2025; OAuth is the only way in.
 - Settings (Cloudflare secrets): OURA_CLIENT_ID, OURA_CLIENT_SECRET, ALLOWED_OURA_USER_ID, TIMEZONE (IANA). Optional: PUBLIC_BASE_URL, COOKIE_ENCRYPTION_KEY.
