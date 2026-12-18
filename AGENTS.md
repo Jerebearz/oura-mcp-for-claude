@@ -6,7 +6,7 @@ This repo is a **single-user, read-only Oura Ring MCP server** on Cloudflare Wor
 
 ## Helping someone set it up
 
-Goal: their own deployment at `https://personal-oura-mcp.<their-subdomain>.workers.dev/mcp`, added to Claude as a custom connector.
+Goal: their own deployment at `https://personal-oura-mcp.<their-subdomain>.workers.dev/mcp`, connected to ChatGPT or Claude.
 
 1. Check prerequisites: `node --version` (≥ 20, ideally 22), `git --version`. They also need an **active Oura membership** (API access requires it) and a free Cloudflare account.
 2. Run:
@@ -25,7 +25,7 @@ Goal: their own deployment at `https://personal-oura-mcp.<their-subdomain>.worke
    - opens `<url>/setup` so the user can sign in and read their **Oura user ID**, then stores `ALLOWED_OURA_USER_ID`,
    - confirms readiness via `<url>/status`, and saves the URL to `.oura-mcp.json` (gitignored) for `npm run doctor`.
 3. Verify with `npm run doctor -- --json`. Expect `"ok": true`.
-4. Tell them to add the connector: **claude.ai → Settings → Connectors → Add custom connector**, URL `<url>/mcp`, OAuth fields empty, then **Connect**.
+4. Help them connect their preferred assistant. In ChatGPT on the web, add a custom MCP app using `<url>/mcp` and OAuth with automatic client registration, then authorize Oura. In Claude, use **claude.ai → Settings → Connectors → Add custom connector**, URL `<url>/mcp`, OAuth fields empty, then **Connect**.
 
 **No terminal?** Point them to the **Deploy to Cloudflare** button in the README. They enter `pending` for the Oura fields if they have no app yet. Then the deployed Worker's home page (`https://<worker>/`) is a live checklist with the exact Oura form values, and it explains where to add each secret in the Cloudflare dashboard.
 
@@ -91,7 +91,7 @@ Key libraries, and their **current** APIs (check `node_modules/*/README.md` and 
 
 1. Find the Oura v2 endpoint and its scope. If the scope is new, add it to `OURA_SCOPES` in `src/config.ts`, and tell users to tick it in their Oura app and reconnect.
 2. Add a compact transformer in `src/oura/transform.ts`.
-3. Add an entry to `DAILY_TOOLS` in `src/tools.ts` (date-keyed collections), or a custom `registerTool` call. Write a description that tells Claude *when* to use it.
+3. Add an entry to `DAILY_TOOLS` in `src/tools.ts` (date-keyed collections), or a custom `registerTool` call. Write a description that tells the assistant *when* to use it.
 4. Add tests in `test/`, then run `npm test && npm run type-check`.
 5. Deploy with `npm run deploy`.
 
