@@ -1,45 +1,27 @@
 # Oura MCP for Claude
 
-[Project website](https://oura-ring-mcp.orderlyorbit4.chatgpt.site/) · [Agent setup](AGENTS.md)
+Ask Claude about your sleep, heart rate and workouts using data from your Oura Ring. This read-only MCP server runs in your Cloudflare account and connects one Oura user to Claude on the web, desktop, iOS and Android.
+
+[Quick start](#quick-start) · [Example questions](#example-questions) · [Tools](#tools) · [Troubleshooting](#troubleshooting) · [Project website](https://oura-ring-mcp.orderlyorbit4.chatgpt.site/)
 
 [![CI](https://github.com/Jerebearz/oura-mcp-for-claude/actions/workflows/ci.yml/badge.svg)](https://github.com/Jerebearz/oura-mcp-for-claude/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Jerebearz/oura-mcp-for-claude)
 
-**Your own private Oura Ring connector for Claude.** It's a remote MCP server that gives Claude **read-only** access to *your* Oura data: sleep, readiness, HRV, heart rate, activity, workouts, stress, resilience, SpO2, VO2 max and cardiovascular age.
-- Works in **claude.ai, Claude Desktop and the Claude iOS/Android apps**.
-- Runs free on Cloudflare Workers.
-- Locked to **your** Oura account.
+> **Try asking** “Show my sleep and readiness scores side by side for the last three days.”
+>
+> Example answer using invented data
+>
+> | Day | Sleep score | Readiness score |
+> | --- | ---: | ---: |
+> | Monday | 82 | 76 |
+> | Tuesday | 79 | 80 |
+> | Wednesday | 86 | 83 |
 
-Ask Claude things like:
+## Quick start
 
-- *"How have my readiness and HRV trended over the last month?"*
-- *"Did late workouts hurt my deep sleep this week?"*
-- *"Compare my resting heart rate on days I hit 10k steps vs. days I didn't."*
+You’ll need an active Oura membership, a Cloudflare account and a Claude plan with custom connectors. The guided installer uses Node.js 22 and Git. For a browser-only installation, use the [Cloudflare deploy button](#browser-only-setup).
 
-> Not affiliated with Oura or Anthropic. Uses the official [Oura API v2](https://cloud.ouraring.com/v2/docs) with OAuth. Oura retired personal access tokens in December 2025, so OAuth is now the only way in.
-
-**You need:**
-- an Oura account with an **active membership** (API access requires it),
-- a free [Cloudflare account](https://dash.cloudflare.com/sign-up),
-- a Claude plan that supports custom connectors.
-
----
-
-## Setup: pick one (about 10–15 minutes)
-
-### Option A: Deploy button (browser only, no terminal)
-
-1. Click **[Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/Jerebearz/oura-mcp-for-claude)**. Cloudflare copies this repo to your GitHub, creates the storage and deploys.
-2. When it asks for **`OURA_CLIENT_ID`** and **`OURA_CLIENT_SECRET`**, enter `pending` if you don't have an Oura app yet. For **`TIMEZONE`**, enter yours, e.g. `Europe/London`.
-3. Open your new Worker's URL (`https://<name>.<you>.workers.dev`). **The home page is a setup checklist.** It shows the exact values to paste into Oura's developer-app form for *your* deployment, and where to put each secret. Refresh it as you go.
-4. When everything is ticked, add `<your URL>/mcp` in Claude (see [Add it to Claude](#add-it-to-claude)).
-
-> The Deploy-button flow is new. If anything looks off, use Option B or [open an issue](https://github.com/Jerebearz/oura-mcp-for-claude/issues).
-
-### Option B: guided terminal setup (tested end to end)
-
-You need [Node.js 22 LTS](https://nodejs.org) and [Git](https://git-scm.com/downloads).
+### 1. Deploy your connector
 
 ```sh
 git clone https://github.com/Jerebearz/oura-mcp-for-claude.git
@@ -48,62 +30,67 @@ npm install
 npm run setup
 ```
 
-`npm run setup` walks you through everything, checks each step, and can be re-run any time:
+The installer opens Cloudflare sign-in, deploys the Worker and prints the exact URLs and scopes for your Oura developer application. Enter the app’s Client ID and Secret in the setup terminal. The installer checks the credentials and saves them in your Cloudflare account.
 
-1. **Logs in to Cloudflare** in your browser.
-2. **Deploys** and creates its storage. You get a URL like `https://personal-oura-mcp.<you>.workers.dev`.
-3. **Prints exactly what to type into Oura's developer-app form**, then **verifies your Client ID and Secret with Oura** before saving them as Cloudflare secrets.
-4. **Asks for your timezone**, which it detects automatically.
-5. **Locks the server to your Oura account.** It opens `/setup`, you sign in to Oura, and paste back the ID it shows.
-6. **Confirms** the server reports itself ready.
+Follow the prompts to confirm your timezone, sign in to Oura and enter the Oura user ID shown on the setup page. The installer checks that the deployment is ready. Save the Worker URL it prints.
 
-Then run `npm run doctor` at any time for a health check.
+<a id="add-it-to-claude"></a>
 
-### Option C: let your AI agent do it
+### 2. Add it to Claude
 
-In [Claude Code](https://claude.com/claude-code), or any agent with a terminal, say:
+Open **Settings → Connectors → Add custom connector** on claude.ai. Name it **Oura**, append `/mcp` to your Worker URL and leave the OAuth fields empty. Select **Connect**, then **Continue to Oura**, and approve access. Enable the connector in a chat. The connection also appears in the Claude mobile apps.
 
-> Set up https://github.com/Jerebearz/oura-mcp-for-claude for me. Follow its AGENTS.md.
+### 3. Check your first result
 
-The agent runs the commands and checks progress with `npm run doctor -- --json`. You only do the browser parts: the Cloudflare login, the Oura form and the Oura sign-in. You never paste secrets into the chat.
+Ask Claude to show your daily sleep score for a recent date with synced data. Compare the score and date with the Oura app. If the connector fails to respond, run `npm run doctor` in the project directory or open your Worker’s home page to see which setup step needs attention.
 
-### Add it to Claude
+### Browser-only setup
 
-1. Go to **claude.ai → Settings → Connectors → Add custom connector**.
-2. Fill in:
-   - **Name:** `Oura`
-   - **URL:** `https://<your-worker>.workers.dev/mcp`
-   - Leave the OAuth fields empty.
-3. Click **Connect**, then **Continue to Oura**, then sign in and approve.
-4. Enable the connector in a chat. It syncs to the Claude mobile apps automatically.
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Jerebearz/oura-mcp-for-claude)
 
-Your computer doesn't need to stay on. The server runs on Cloudflare, and personal use fits easily in the free plan.
+Cloudflare copies the repository to your GitHub account and deploys the Worker. If you still need to register an Oura application, enter `pending` for `OURA_CLIENT_ID` and `OURA_CLIENT_SECRET`. Set `TIMEZONE` to your IANA timezone, such as `Europe/London`. Open the deployed Worker’s home page and use its checklist to register your Oura app, enter the real credentials and lock the connector to your account. When the checklist is complete, [add it to Claude](#2-add-it-to-claude). If this newer deployment flow gives you trouble, use the guided terminal installer above.
 
----
+**Using a coding agent?** Ask it to set up this repository using [AGENTS.md](AGENTS.md). Complete the sign-ins in your browser and enter secrets only in your terminal or Cloudflare dashboard.
+
+## Example questions
+
+| If you want to explore… | Ask Claude |
+| --- | --- |
+| Sleep consistency | “List my bedtime, wake time and total sleep for the last seven nights.” |
+| Recovery | “For each night this week, show average HRV alongside the next morning’s readiness score.” |
+| Activity | “Which days last week had a recorded workout? Show my step count on those days.” |
 
 ## Tools
 
-Every tool is read-only and takes optional `start_date` / `end_date` in `YYYY-MM-DD`. The defaults are the last 7 days and the maximum is 90 days. Dates are calendar days in your configured `TIMEZONE`. Responses are compact JSON, not Oura's full raw payloads.
+All 11 tools are read-only. Use optional `start_date` and `end_date` values in `YYYY-MM-DD` format. Dates use your configured timezone. The default range is seven days and the maximum is 90.
+
+### Sleep and recovery
 
 | Tool | Oura data | Returns |
-|---|---|---|
-| `get_daily_readiness` | Readiness | score, temperature deviation, contributors |
+| --- | --- | --- |
 | `get_daily_sleep` | Sleep score | score, contributors |
 | `get_sleep_sessions` | Sleep periods | bed/wake times, total/deep/REM/light/awake minutes, efficiency, latency, average HRV, average and lowest HR, breathing rate |
-| `get_daily_activity` | Activity | score, steps, calories, activity minutes, contributors |
-| `get_heart_rate` | Heart rate | min/avg/max bpm per local **hour** (≤7 days) or **day**, by source |
-| `get_workouts` | Workouts | activity, start/end, intensity, calories, distance |
+| `get_daily_readiness` | Readiness | score, temperature deviation, contributors |
 | `get_daily_stress` | Stress | stress-high and recovery-high minutes, day summary |
 | `get_daily_resilience` | Resilience | level, contributors |
+
+### Activity and heart health
+
+| Tool | Oura data | Returns |
+| --- | --- | --- |
+| `get_daily_activity` | Activity | score, steps, calories, activity minutes, contributors |
+| `get_workouts` | Workouts | activity, start/end, intensity, calories, distance |
+| `get_heart_rate` | Heart rate | min/avg/max bpm per local **hour** (≤7 days) or **day**, by source |
 | `get_daily_spo2` | SpO2 | average SpO2 %, breathing disturbance index |
 | `get_vo2_max` | VO2 max | VO2 max |
 | `get_cardiovascular_age` | Cardiovascular age | vascular age |
 
-**Oura scopes requested:** `personal daily heartrate workout spo2 stress heart_health`. Nothing else, not even email.
-
----
+The connector requests the Oura scopes `personal daily heartrate workout spo2 stress heart_health`. It uses OAuth with the official [Oura API v2](https://cloud.ouraring.com/v2/docs). This project is independent of Oura and Anthropic.
 
 ## How it works and why it's safe
+
+<details>
+<summary>OAuth flow, account checks, storage and permissions</summary>
 
 ```
 Claude ──/authorize──▶ consent page ──▶ Oura login ──▶ /callback
@@ -116,7 +103,7 @@ Claude ──refresh──▶ /token ──▶ Oura tokens refreshed automatical
 ```
 
 - **Only your Oura account can connect.** It's checked at login, on every token refresh, and on every request.
-- **Your Oura tokens are stored encrypted** inside the OAuth grant (via [`@cloudflare/workers-oauth-provider`](https://github.com/cloudflare/workers-oauth-provider)), in your own Cloudflare account. No health data is stored anywhere.
+- **Your Oura tokens are stored encrypted** inside the OAuth grant (via [`@cloudflare/workers-oauth-provider`](https://github.com/cloudflare/workers-oauth-provider)), in your own Cloudflare account. The Worker fetches health data on demand. Results you request in Claude are returned to your conversation.
 - **Health data and tokens are never logged.** Only status lines are, such as `oura /v2/usercollection/sleep: HTTP 429`.
 - **Rate limiting** allows 30 tool calls per minute per connection.
 - **The consent page** follows MCP's confused-deputy guidance: it can't be framed or forged, and the state is bound to your browser.
@@ -129,6 +116,8 @@ Claude ──refresh──▶ /token ──▶ Oura tokens refreshed automatical
 - **`/` and `/status`** only report *whether* settings exist (✅/⬜), never their values.
 
 Built on Cloudflare's [`agents`](https://www.npmjs.com/package/agents) `createMcpHandler` (stateless Streamable HTTP) and MCP SDK v2.
+
+</details>
 
 ---
 
@@ -152,6 +141,9 @@ Built on Cloudflare's [`agents`](https://www.npmjs.com/package/agents) `createMc
 
 ## Local development (optional)
 
+<details>
+<summary>Run the Worker and MCP Inspector locally</summary>
+
 ```sh
 cp .dev.vars.example .dev.vars     # Windows: copy .dev.vars.example .dev.vars
 # fill in the values, and add these two lines:
@@ -168,9 +160,14 @@ npm test            # unit tests
 npm run type-check
 ```
 
+</details>
+
 ---
 
 ## Troubleshooting
+
+<details>
+<summary>Look up an error message or setup symptom</summary>
 
 These are real problems hit during setup, and their fixes.
 
@@ -187,6 +184,8 @@ These are real problems hit during setup, and their fixes.
 | Local login works at `localhost` but not `127.0.0.1` | Use `http://localhost:8788` everywhere. Oura's redirect URI must match exactly. |
 | Inspector says **"PORT IS IN USE"** | An old Inspector is still running. Close its window, or on Windows run `Get-NetTCPConnection -LocalPort 6274 -State Listen \| % { Stop-Process -Id $_.OwningProcess -Force }`. |
 | Windows: `open` is not recognized | Use `notepad <file>` instead of `open -e`. |
+
+</details>
 
 ---
 
@@ -211,7 +210,7 @@ These are real problems hit during setup, and their fixes.
 
 **Can I add more tools?** Yes. See `src/tools.ts` and `AGENTS.md`. Pull requests are welcome.
 
-**How is this different from other Oura MCP servers?** Most run locally on your computer (stdio), so they don't work in the Claude mobile apps. This one is a remote server with OAuth and a single-user lock, made to be added as a Claude custom connector.
+**How is this different from other Oura MCP servers?** This one runs in your Cloudflare account and uses OAuth to restrict access to one Oura user. After you connect it to Claude, you can use it on mobile with your computer switched off.
 
 ## License
 
