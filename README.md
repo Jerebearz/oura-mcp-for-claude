@@ -1,6 +1,6 @@
-# Oura MCP for Claude
+# Oura MCP for ChatGPT and Claude
 
-Ask Claude about your sleep, heart rate and workouts using data from your Oura Ring. This read-only MCP server runs in your Cloudflare account and connects one Oura user to Claude on the web, desktop, iOS and Android.
+Ask ChatGPT or Claude about your sleep, heart rate and workouts using data from your Oura Ring. Deploy the read-only MCP server once in your Cloudflare account, then connect it to either assistant using your own Oura login.
 
 [Quick start](#quick-start) · [Example questions](#example-questions) · [Tools](#tools) · [Troubleshooting](#troubleshooting) · [Project website](https://oura-ring-mcp.orderlyorbit4.chatgpt.site/)
 
@@ -19,7 +19,7 @@ Ask Claude about your sleep, heart rate and workouts using data from your Oura R
 
 ## Quick start
 
-You’ll need an active Oura membership, a Cloudflare account and a Claude plan with custom connectors. The guided installer uses Node.js 22 and Git. For a browser-only installation, use the [Cloudflare deploy button](#browser-only-setup).
+You’ll need an active Oura membership, a Cloudflare account and a ChatGPT or Claude account with custom MCP connections enabled. The guided installer uses Node.js 22 and Git. For a browser-only installation, use the [Cloudflare deploy button](#browser-only-setup).
 
 ### 1. Deploy your connector
 
@@ -36,25 +36,35 @@ Follow the prompts to confirm your timezone, sign in to Oura and enter the Oura 
 
 <a id="add-it-to-claude"></a>
 
-### 2. Add it to Claude
+<a id="2-add-it-to-claude"></a>
+
+### 2. Connect your assistant
+
+Use the same `https://<your-worker>/mcp` address for either assistant. If you use both, connect and authorize Oura separately in each.
+
+#### ChatGPT
+
+In ChatGPT on the web, open the apps or plugins settings and choose the option to create a custom MCP app. Enable developer mode if your workspace requires it. Name the app **Oura**, enter your Worker’s `/mcp` URL and select OAuth with automatic client registration. Leave the optional client credentials empty. Connect the app, approve the Oura sign-in, then select Oura in a new chat. Availability depends on your plan and workspace settings.
+
+#### Claude
 
 Open **Settings → Connectors → Add custom connector** on claude.ai. Name it **Oura**, append `/mcp` to your Worker URL and leave the OAuth fields empty. Select **Connect**, then **Continue to Oura**, and approve access. Enable the connector in a chat. The connection also appears in the Claude mobile apps.
 
 ### 3. Check your first result
 
-Ask Claude to show your daily sleep score for a recent date with synced data. Compare the score and date with the Oura app. If the connector fails to respond, run `npm run doctor` in the project directory or open your Worker’s home page to see which setup step needs attention.
+Ask your connected assistant to show your daily sleep score for a recent date with synced data. Compare the score and date with the Oura app. If the connector fails to respond, run `npm run doctor` in the project directory or open your Worker’s home page to see which setup step needs attention.
 
 ### Browser-only setup
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Jerebearz/oura-mcp-for-claude)
 
-Cloudflare copies the repository to your GitHub account and deploys the Worker. If you still need to register an Oura application, enter `pending` for `OURA_CLIENT_ID` and `OURA_CLIENT_SECRET`. Set `TIMEZONE` to your IANA timezone, such as `Europe/London`. Open the deployed Worker’s home page and use its checklist to register your Oura app, enter the real credentials and lock the connector to your account. When the checklist is complete, [add it to Claude](#2-add-it-to-claude). If this newer deployment flow gives you trouble, use the guided terminal installer above.
+Cloudflare copies the repository to your GitHub account and deploys the Worker. If you still need to register an Oura application, enter `pending` for `OURA_CLIENT_ID` and `OURA_CLIENT_SECRET`. Set `TIMEZONE` to your IANA timezone, such as `Europe/London`. Open the deployed Worker’s home page and use its checklist to register your Oura app, enter the real credentials and lock the connector to your account. When the checklist is complete, [connect ChatGPT or Claude](#2-connect-your-assistant). If this newer deployment flow gives you trouble, use the guided terminal installer above.
 
 **Using a coding agent?** Ask it to set up this repository using [AGENTS.md](AGENTS.md). Complete the sign-ins in your browser and enter secrets only in your terminal or Cloudflare dashboard.
 
 ## Example questions
 
-| If you want to explore… | Ask Claude |
+| If you want to explore… | Ask ChatGPT or Claude |
 | --- | --- |
 | Sleep consistency | “List my bedtime, wake time and total sleep for the last seven nights.” |
 | Recovery | “For each night this week, show average HRV alongside the next morning’s readiness score.” |
@@ -85,7 +95,7 @@ All 11 tools are read-only. Use optional `start_date` and `end_date` values in `
 | `get_vo2_max` | VO2 max | VO2 max |
 | `get_cardiovascular_age` | Cardiovascular age | vascular age |
 
-The connector requests the Oura scopes `personal daily heartrate workout spo2 stress heart_health`. It uses OAuth with the official [Oura API v2](https://cloud.ouraring.com/v2/docs). This project is independent of Oura and Anthropic.
+The connector requests the Oura scopes `personal daily heartrate workout spo2 stress heart_health`. It uses OAuth with the official [Oura API v2](https://cloud.ouraring.com/v2/docs). This project is independent of Oura, OpenAI and Anthropic.
 
 ## How it works and why it's safe
 
@@ -93,17 +103,17 @@ The connector requests the Oura scopes `personal daily heartrate workout spo2 st
 <summary>OAuth flow, account checks, storage and permissions</summary>
 
 ```
-Claude ──/authorize──▶ consent page ──▶ Oura login ──▶ /callback
+Client ──/authorize──▶ consent page ──▶ Oura login ──▶ /callback
                                                      │ exchange code, read Oura user ID
                                                      │ ID == ALLOWED_OURA_USER_ID ?  else 403, nothing stored
                                                      ▼
                          MCP token issued (Oura tokens encrypted inside the grant)
-Claude ──Bearer──▶ /mcp ──▶ tools ──▶ api.ouraring.com (GET only)
-Claude ──refresh──▶ /token ──▶ Oura tokens refreshed automatically
+Client ──Bearer──▶ /mcp ──▶ tools ──▶ api.ouraring.com (GET only)
+Client ──refresh──▶ /token ──▶ Oura tokens refreshed automatically
 ```
 
 - **Only your Oura account can connect.** It's checked at login, on every token refresh, and on every request.
-- **Your Oura tokens are stored encrypted** inside the OAuth grant (via [`@cloudflare/workers-oauth-provider`](https://github.com/cloudflare/workers-oauth-provider)), in your own Cloudflare account. The Worker fetches health data on demand. Results you request in Claude are returned to your conversation.
+- **Your Oura tokens are stored encrypted** inside the OAuth grant (via [`@cloudflare/workers-oauth-provider`](https://github.com/cloudflare/workers-oauth-provider)), in your own Cloudflare account. The Worker fetches health data on demand. Results you request in either assistant are returned to your conversation.
 - **Health data and tokens are never logged.** Only status lines are, such as `oura /v2/usercollection/sleep: HTTP 429`.
 - **Rate limiting** allows 30 tool calls per minute per connection.
 - **The consent page** follows MCP's confused-deputy guidance: it can't be framed or forged, and the state is bound to your browser.
@@ -132,7 +142,7 @@ Built on Cloudflare's [`agents`](https://www.npmjs.com/package/agents) `createMc
 | Check everything is OK | `npm run doctor`, or open your Worker's home page |
 
 **Revoking access**, from lightest to most complete:
-1. In Claude, go to **Settings → Connectors → Oura** and click **Disconnect**.
+1. Disconnect Oura in each assistant where you added it. Open the app settings for Oura in ChatGPT or **Settings → Connectors → Oura** in Claude.
 2. In Oura, revoke the app under authorized apps, or delete it in the [developer portal](https://developer.ouraring.com/applications).
 3. To block every client instantly, run `npx wrangler secret put ALLOWED_OURA_USER_ID` and enter `disabled`.
 4. To delete everything, run `npx wrangler delete`, then delete the `OAUTH_KV` namespace in the Cloudflare dashboard and the Oura app.
@@ -177,7 +187,7 @@ These are real problems hit during setup, and their fixes.
 | **"Access denied"** after the Oura login | You signed in with a different Oura account than the allowlisted one. The page shows both IDs so you can compare. |
 | **"Setup: allowlist not configured"** | `ALLOWED_OURA_USER_ID` isn't set. Copy the ID shown and run `npx wrangler secret put ALLOWED_OURA_USER_ID`, or add it as a secret in the Cloudflare dashboard. |
 | Not sure what's missing | Open your Worker's home page, or run `npm run doctor`. |
-| One tool returns **401/403** while others work | That scope wasn't ticked in your Oura app. SpO2, Stress and Heart Health are easy to miss. Tick it, then disconnect and reconnect in Claude. |
+| One tool returns **401/403** while others work | That scope wasn't ticked in your Oura app. SpO2, Stress and Heart Health are easy to miss. Tick it, then disconnect and reconnect in the affected assistant. |
 | **"Invalid redirect URI"** in the MCP Inspector | The Inspector reused an old registration. Close **all** private windows, then open the Inspector in a new private window and add the server again. |
 | Local server **hangs** and pages never load (Windows) | Clicking inside a PowerShell window pauses the program in it ("Select" mode). Press **Esc** in that window, and from then on only click its title bar. |
 | `npm run dev` prints **"Sharing via Cloudflare Tunnel"** | You pressed `t` in the server window. Single keys there are shortcuts. Press **Ctrl+C** and start it again. |
@@ -210,7 +220,7 @@ These are real problems hit during setup, and their fixes.
 
 **Can I add more tools?** Yes. See `src/tools.ts` and `AGENTS.md`. Pull requests are welcome.
 
-**How is this different from other Oura MCP servers?** This one runs in your Cloudflare account and uses OAuth to restrict access to one Oura user. After you connect it to Claude, you can use it on mobile with your computer switched off.
+**How is this different from other Oura MCP servers?** This one runs in your Cloudflare account and uses OAuth to restrict access to one Oura user. The Worker stays online when your computer is off. ChatGPT and Claude can each connect to its `/mcp` endpoint.
 
 ## License
 
